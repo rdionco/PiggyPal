@@ -19,7 +19,7 @@
       "package": "com.veeen.PiggyPal"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/piggypalLOGO.png"
     },
     "extra": {
       "eas": {
