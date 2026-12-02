@@ -67,6 +67,15 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerH, setHeaderH] = useState(0);
   const [fontsLoaded, fontError] = useFonts({ 'DynaPuff-Bold': require('./assets/fonts/DynaPuff-Bold.ttf') });
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.querySelectorAll("link[rel~='icon']").forEach((n) => n.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = 'https://i.imgur.com/pp33Gkx.png';
+    document.head.appendChild(link);
+  }, []);
   const { width } = useWindowDimensions();
   const wide = width >= 768;
 
