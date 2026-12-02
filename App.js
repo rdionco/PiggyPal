@@ -215,8 +215,8 @@ export default function App() {
 
   const sideItem = (t) => (
     <TouchableOpacity key={t.key} style={[s.sideItem, tab === t.key && s.sideOn]} onPress={() => setTab(t.key)}>
-      <Ionicons name={t.icon} size={22} color={tab === t.key ? C.green : C.white} />
-      <Text style={[s.sideLabel, tab === t.key && { color: C.green }]}>{t.label}</Text>
+      <Ionicons name={t.icon} size={22} color={tab === t.key ? C.pink : C.white} />
+      <Text style={[s.sideLabel, tab === t.key && { color: C.pink }]}>{t.label}</Text>
     </TouchableOpacity>
   );
 
@@ -235,7 +235,7 @@ export default function App() {
                 <Text style={s.avatarText}>{user.name.charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={[s.accName, tab === 'account' && { color: C.green }]} numberOfLines={1}>{user.name}</Text>
+                <Text style={[s.accName, tab === 'account' && { color: C.pink }]} numberOfLines={1}>{user.name}</Text>
                 <Text style={[s.accEmail, tab === 'account' && { color: C.muted }]} numberOfLines={1}>{user.email}</Text>
               </View>
             </TouchableOpacity>
@@ -252,7 +252,7 @@ export default function App() {
             <View style={[s.mobileMenu, { top: headerH }]}>
               {BOTTOM.map((t) => (
                 <TouchableOpacity key={t.key} style={s.menuItem} onPress={() => { setTab(t.key); setMenuOpen(false); }}>
-                  <Ionicons name={t.icon} size={22} color={C.green} />
+                  <Ionicons name={t.icon} size={22} color={C.pink} />
                   <Text style={s.menuLabel}>{t.label}</Text>
                 </TouchableOpacity>
               ))}
@@ -263,8 +263,8 @@ export default function App() {
           <View style={s.bar}>
             {TABS.map((t) => (
               <TouchableOpacity key={t.key} style={s.tab} onPress={() => { setTab(t.key); setMenuOpen(false); }}>
-                <Ionicons name={t.icon} size={22} color={tab === t.key ? C.green : C.muted} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.label, tab === t.key && { color: C.green, fontWeight: '700' }]}>{t.label}</Text>
+                <Ionicons name={t.icon} size={22} color={tab === t.key ? C.pink : C.muted} />
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.label, tab === t.key && { color: C.pink, fontWeight: '700' }]}>{t.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -275,27 +275,27 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  bar: { flexDirection: 'row', backgroundColor: C.cream, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 8, paddingTop: 8 },
+  bar: { flexDirection: 'row', backgroundColor: C.blush, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 8, paddingTop: 8 },
   tab: { flex: 1, minWidth: 0, paddingHorizontal: 2, alignItems: 'center' },
   label: { fontSize: 10, color: C.muted, marginTop: 2, maxWidth: '100%' },
-  side: { width: 230, backgroundColor: C.green, paddingTop: 28, paddingHorizontal: 12, gap: 4 },
+  side: { width: 230, backgroundColor: C.pink, paddingTop: 28, paddingHorizontal: 12, gap: 4 },
   brand: { color: C.white, fontSize: 25, fontWeight: '700', ...brandStyle },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 36, height: 36, borderRadius: 10 },
   mobileHeader: { backgroundColor: C.bg, paddingTop: Platform.select({ ios: 54, android: (StatusBar.currentHeight || 24) + 8, default: 12 }), paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  mobileBrand: { color: C.green, fontSize: 23, fontWeight: '700', ...brandStyle },
+  mobileBrand: { color: C.pink, fontSize: 23, fontWeight: '700', ...brandStyle },
   mobileLogo: { width: 40, height: 40 },
   menuBackdrop: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 9 },
   mobileMenu: { position: 'absolute', right: 16, zIndex: 10, elevation: 8, backgroundColor: C.white, borderRadius: 14, padding: 8, borderWidth: 1, borderColor: C.line },
   menuItem: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10 },
   menuLabel: { color: C.text, fontSize: 16 },
   sideItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12, marginBottom: 4 },
-  sideOn: { backgroundColor: C.peach },
+  sideOn: { backgroundColor: C.softPink },
   sideLabel: { color: C.white, fontSize: 16, fontWeight: '600', marginLeft: 12 },
   sideDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.3)', marginVertical: 10 },
   account: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', marginBottom: 16 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: C.green, fontWeight: '800', fontSize: 16 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.softPink, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: C.pink, fontWeight: '800', fontSize: 16 },
   accName: { color: C.white, fontWeight: '700' },
   accEmail: { color: 'rgba(255,255,255,0.8)', fontSize: 12 },
 });

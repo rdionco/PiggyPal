@@ -10,7 +10,7 @@ export default function Account({ user, onRename, onChangePassword }) {
   return (
     <Screen title="Account">
       <Card style={{ alignItems: 'center', paddingVertical: 24 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.pink, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
           <Text style={{ color: C.white, fontSize: 30, fontWeight: '800' }}>{user.name.charAt(0).toUpperCase()}</Text>
         </View>
         <Text style={{ fontSize: 20, fontWeight: '800', color: C.text }}>{user.name}</Text>

@@ -4,11 +4,11 @@ import { Text, TextInput } from './Typography';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useStore, today } from './store';
 
-const cream = '#FFF5FD';
-const brown = '#BF567D';
+const blush = '#FFF5FD';
+const pink = '#BF567D';
 const orange = '#FF9800';
-const peach = '#FFE1FA';
-const tan = '#FCE3F8';
+const softPink = '#FFE1FA';
+const lightPink = '#FCE3F8';
 const outline = '#EBC3E4';
 const expenseBg = '#FFDAD6';
 const expenseFg = '#93000A';
@@ -16,8 +16,8 @@ const incomeBg = '#A9C023';
 const incomeFg = '#1B2000';
 
 export const C = {
-  cream, brown, orange, peach, tan, outline, expenseBg, expenseFg, incomeBg, incomeFg,
-  green: brown, bg: cream, tint: tan, line: outline, red: expenseFg,
+  blush, pink, orange, softPink, lightPink, outline, expenseBg, expenseFg, incomeBg, incomeFg,
+  bg: blush, tint: lightPink, line: outline, red: expenseFg,
   white: '#FFFFFF', text: '#2A1427', muted: '#7D6279',
 };
 
@@ -52,13 +52,13 @@ export const Card = ({ children, style }) => <View style={[s.card, style]}>{chil
 
 export const Btn = ({ label, onPress, light, small, accent, danger, disabled }) => (
   <TouchableOpacity onPress={onPress} disabled={disabled} activeOpacity={0.85} style={[s.btn, light && s.btnLight, accent && s.btnAccent, danger && s.btnDanger, small && s.btnSmall, disabled && s.btnDisabled]}>
-    <Text style={[s.btnText, light && { color: C.green }, accent && { color: C.white }, disabled && { color: '#9E9E9E' }]}>{label}</Text>
+    <Text style={[s.btnText, light && { color: C.pink }, accent && { color: C.white }, disabled && { color: '#9E9E9E' }]}>{label}</Text>
   </TouchableOpacity>
 );
 
 export const Bar = ({ pct, over, warn }) => (
   <View style={s.bar}>
-    <View style={[s.barFill, { width: `${Math.min(100, Math.max(0, pct))}%`, backgroundColor: over ? C.red : warn && pct >= 80 ? C.orange : C.green }]} />
+    <View style={[s.barFill, { width: `${Math.min(100, Math.max(0, pct))}%`, backgroundColor: over ? C.red : warn && pct >= 80 ? C.orange : C.pink }]} />
   </View>
 );
 
@@ -110,7 +110,7 @@ function CategoryManager({ onBack }) {
             {edit && edit.id === c.id ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <TextInput style={field} value={edit.text} onChangeText={(t) => setEdit({ ...edit, text: t })} onSubmitEditing={saveEdit} autoFocus />
-                <TouchableOpacity onPress={saveEdit} hitSlop={slop}><MaterialIcons name="check" size={26} color={C.green} /></TouchableOpacity>
+                <TouchableOpacity onPress={saveEdit} hitSlop={slop}><MaterialIcons name="check" size={26} color={C.pink} /></TouchableOpacity>
                 <TouchableOpacity onPress={() => { setEdit(null); setErr(''); }} hitSlop={slop}><MaterialIcons name="close" size={26} color={C.muted} /></TouchableOpacity>
               </View>
             ) : del === c.id ? (
@@ -123,10 +123,10 @@ function CategoryManager({ onBack }) {
               </View>
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <MaterialIcons name="label-outline" size={26} color={C.green} />
+                <MaterialIcons name="label-outline" size={26} color={C.pink} />
                 <Text style={{ flex: 1, color: C.text, fontSize: 18, marginLeft: 14 }}>{c.name}</Text>
                 <TouchableOpacity onPress={() => { setEdit({ id: c.id, text: c.name }); setDel(null); setAdding(false); setErr(''); }} hitSlop={slop} style={{ marginRight: 20 }}>
-                  <MaterialIcons name="edit" size={24} color={C.green} />
+                  <MaterialIcons name="edit" size={24} color={C.pink} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => { setDel(c.id); setEdit(null); setAdding(false); setErr(''); }} hitSlop={slop}>
                   <MaterialIcons name="delete-outline" size={26} color={C.red} />
@@ -138,7 +138,7 @@ function CategoryManager({ onBack }) {
         {adding ? (
           <View style={[row, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             <TextInput style={field} value={name} onChangeText={setName} placeholder="Category name" placeholderTextColor="#B08AAA" onSubmitEditing={addCat} autoFocus />
-            <TouchableOpacity onPress={addCat} hitSlop={slop}><MaterialIcons name="check" size={26} color={C.green} /></TouchableOpacity>
+            <TouchableOpacity onPress={addCat} hitSlop={slop}><MaterialIcons name="check" size={26} color={C.pink} /></TouchableOpacity>
             <TouchableOpacity onPress={() => { setAdding(false); setName(''); setErr(''); }} hitSlop={slop}><MaterialIcons name="close" size={26} color={C.muted} /></TouchableOpacity>
           </View>
         ) : null}
@@ -193,9 +193,9 @@ function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
     <View style={{ flexShrink: 1 }}>
       <Text style={s.sheetTitle}>Pick a date</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 }}>
-        <TouchableOpacity onPress={() => shift(-1)} hitSlop={slop}><Ionicons name="chevron-back" size={24} color={C.green} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => shift(-1)} hitSlop={slop}><Ionicons name="chevron-back" size={24} color={C.pink} /></TouchableOpacity>
         <Text style={{ fontSize: 17, fontWeight: '700', color: C.text }}>{MONTHS[cur.m]} {cur.y}</Text>
-        <TouchableOpacity onPress={() => shift(1)} hitSlop={slop}><Ionicons name="chevron-forward" size={24} color={C.green} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => shift(1)} hitSlop={slop}><Ionicons name="chevron-forward" size={24} color={C.pink} /></TouchableOpacity>
       </View>
       <View style={{ flexDirection: 'row', marginBottom: 4 }}>
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((w, i) => (
@@ -212,8 +212,8 @@ function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
               <TouchableOpacity key={ci} onPress={() => onPick(iso(d))} style={{ flex: 1, height: 42, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={[
                   { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-                  isToday && !on && { borderWidth: 1.5, borderColor: C.green },
-                  on && { backgroundColor: C.green },
+                  isToday && !on && { borderWidth: 1.5, borderColor: C.pink },
+                  on && { backgroundColor: C.pink },
                 ]}>
                   <Text style={{ color: on ? C.white : C.text, fontWeight: on || isToday ? '700' : '400' }}>{d}</Text>
                 </View>
@@ -238,7 +238,7 @@ function SelectList({ title, options, value, onPick, onCancel, bordered }) {
         {options.map((o) => (
           <TouchableOpacity key={o.value} onPress={() => onPick(o.value)} style={[s.selRow, bordered && { borderWidth: 1.5, borderColor: C.line, marginBottom: 8 }, o.value === value && { backgroundColor: C.tint }]}>
             <Text style={{ flex: 1, color: C.text, fontSize: 16, fontWeight: o.value === value ? '700' : '400' }}>{o.label}</Text>
-            {o.right ? <Text style={{ color: C.green, fontWeight: '700' }}>{o.right}</Text> : null}
+            {o.right ? <Text style={{ color: C.pink, fontWeight: '700' }}>{o.right}</Text> : null}
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -363,8 +363,8 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                         style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 8 }}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       >
-                        <Ionicons name="options-outline" size={18} color={C.green} />
-                        <Text style={{ color: C.green, marginLeft: 6, fontSize: 15 }}>Manage</Text>
+                        <Ionicons name="options-outline" size={18} color={C.pink} />
+                        <Text style={{ color: C.pink, marginLeft: 6, fontSize: 15 }}>Manage</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -373,7 +373,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                       <Text style={{ flex: 1, fontSize: 16, color: v[f.key] ? C.text : '#B08AAA' }}>
                         {v[f.key] ? prettyDate(v[f.key]) : 'Pick a date'}
                       </Text>
-                      <Ionicons name="calendar-outline" size={22} color={C.green} />
+                      <Ionicons name="calendar-outline" size={22} color={C.pink} />
                     </TouchableOpacity>
                   ) : f.select && optsOf(f) && optsOf(f).length ? (
                     <View>
@@ -385,7 +385,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                           {(optsOf(f).find((o) => o.value === v[f.key]) || {}).label || 'Choose'}
                         </Text>
                         {(optsOf(f).find((o) => o.value === v[f.key]) || {}).right ? (
-                          <Text style={{ color: C.green, fontWeight: '700', fontSize: 16, marginRight: 10 }}>
+                          <Text style={{ color: C.pink, fontWeight: '700', fontSize: 16, marginRight: 10 }}>
                             {(optsOf(f).find((o) => o.value === v[f.key]) || {}).right}
                           </Text>
                         ) : null}
@@ -400,7 +400,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                               style={s.dropRow}
                             >
                               <Text style={{ flex: 1, color: C.text, fontSize: 16, fontWeight: o.value === v[f.key] ? '700' : '400' }}>{o.label}</Text>
-                              {o.right ? <Text style={{ color: C.green, fontWeight: '700', fontSize: 16 }}>{o.right}</Text> : null}
+                              {o.right ? <Text style={{ color: C.pink, fontWeight: '700', fontSize: 16 }}>{o.right}</Text> : null}
                             </TouchableOpacity>
                           ))}
                         </View>
@@ -558,19 +558,19 @@ const s = StyleSheet.create({
   },
   title: { color: C.text, fontSize: 24, fontWeight: '800' },
   avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginLeft: 12 },
-  avatarText: { color: C.green, fontWeight: '800', fontSize: 17 },
+  avatarText: { color: C.pink, fontWeight: '800', fontSize: 17 },
   body: { padding: 16, paddingBottom: 110, width: '100%', maxWidth: 900, alignSelf: 'center' },
   card: { backgroundColor: C.bg, borderRadius: 16, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: C.line },
-  btn: { backgroundColor: C.green, borderRadius: 12, paddingVertical: 13, alignItems: 'center', justifyContent: 'center' },
-  btnLight: { backgroundColor: C.peach },
-  btnAccent: { backgroundColor: C.green },
+  btn: { backgroundColor: C.pink, borderRadius: 12, paddingVertical: 13, alignItems: 'center', justifyContent: 'center' },
+  btnLight: { backgroundColor: C.softPink },
+  btnAccent: { backgroundColor: C.pink },
   btnDanger: { backgroundColor: C.red },
   btnDisabled: { backgroundColor: '#E0E0E0' },
   pwRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.tint, borderRadius: 12, paddingHorizontal: 14, height: 48 },
   bodyFill: { flexGrow: 1, paddingBottom: 16 },
   fabWrap: { position: 'absolute', bottom: 20, left: 0, right: 0, alignItems: 'center' },
   fab: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: C.green, paddingVertical: 14, paddingHorizontal: 22,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: C.pink, paddingVertical: 14, paddingHorizontal: 22,
     borderRadius: 28, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
   },
   fabText: { color: C.white, fontWeight: '700', fontSize: 16, marginLeft: 6 },
@@ -593,8 +593,8 @@ const s = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '600', color: C.text, marginTop: 14, marginBottom: 8 },
   input: { backgroundColor: C.tint, borderRadius: 12, paddingHorizontal: 14, height: 48, fontSize: 16, color: C.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.peach },
-  chipOn: { backgroundColor: C.green },
-  chipText: { color: C.green, fontWeight: '600' },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.softPink },
+  chipOn: { backgroundColor: C.pink },
+  chipText: { color: C.pink, fontWeight: '600' },
   err: { color: C.red, marginTop: 10, fontSize: 13 },
 });

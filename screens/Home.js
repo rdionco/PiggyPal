@@ -56,7 +56,7 @@ export default function Home() {
         <Text style={{ fontWeight: '700', color: C.text }}>Safe to spend per day</Text>
         {ci.limit > 0 ? (
           <>
-            <Text style={{ fontSize: 26, fontWeight: '800', color: C.green, marginTop: 4 }}>{peso(ci.perDay)}</Text>
+            <Text style={{ fontSize: 26, fontWeight: '800', color: C.pink, marginTop: 4 }}>{peso(ci.perDay)}</Text>
             <Text style={{ color: C.muted, marginTop: 2 }}>
               {peso(Math.max(0, ci.remaining))} left for {ci.days} day{ci.days > 1 ? 's' : ''} ({data.cycle.start} to {data.cycle.end})
             </Text>
@@ -77,9 +77,9 @@ export default function Home() {
           </View>
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 8 }}>
             <TouchableOpacity onPress={() => setEditing(w)}>
-              <Text style={{ color: C.green, fontWeight: '600' }}>Edit</Text>
+              <Text style={{ color: C.pink, fontWeight: '600' }}>Edit</Text>
             </TouchableOpacity>
-            {!used(w.id) ? (
+            {!used(w.id) && w.name.trim().toLowerCase() !== 'cash' ? (
               <TouchableOpacity onPress={() => setDeleting(w)}>
                 <Text style={{ color: C.red, fontWeight: '600' }}>Delete</Text>
               </TouchableOpacity>

@@ -37,8 +37,8 @@ export default function Budgets() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <Text style={{ color: C.text, fontSize: 15, fontWeight: '500' }}>Budget categories</Text>
         <TouchableOpacity onPress={() => setManaging(true)} style={{ flexDirection: 'row', alignItems: 'center' }} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="options-outline" size={18} color={C.green} />
-          <Text style={{ color: C.green, marginLeft: 6, fontSize: 15 }}>Manage</Text>
+          <Ionicons name="options-outline" size={18} color={C.pink} />
+          <Text style={{ color: C.pink, marginLeft: 6, fontSize: 15 }}>Manage</Text>
         </TouchableOpacity>
       </View>
 
@@ -56,11 +56,11 @@ export default function Budgets() {
               {limit && spent > limit ? (
                 <Text style={{ color: C.red, marginTop: 6, fontWeight: '600' }}>Over budget by {peso(spent - limit)}</Text>
               ) : limit && spent / limit >= 0.8 ? (
-                <Text style={{ color: C.green, marginTop: 6, fontWeight: '600' }}>Almost at your limit</Text>
+                <Text style={{ color: C.pink, marginTop: 6, fontWeight: '600' }}>Almost at your limit</Text>
               ) : null}
             </View>
             <TouchableOpacity onPress={() => setEditing(c)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Text style={{ color: C.green, fontWeight: '600' }}>Edit</Text>
+              <Text style={{ color: C.pink, fontWeight: '600' }}>Edit</Text>
             </TouchableOpacity>
           </Card>
         );

@@ -106,8 +106,8 @@ export default function Transactions() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <Text style={{ color: C.text, fontSize: 15 }}>Categories</Text>
         <TouchableOpacity onPress={() => setManaging(true)} style={{ flexDirection: 'row', alignItems: 'center' }} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="options-outline" size={18} color={C.green} />
-          <Text style={{ color: C.green, marginLeft: 6, fontSize: 15 }}>Manage</Text>
+          <Ionicons name="options-outline" size={18} color={C.pink} />
+          <Text style={{ color: C.pink, marginLeft: 6, fontSize: 15 }}>Manage</Text>
         </TouchableOpacity>
       </View>
       <ChipRow>
@@ -140,7 +140,7 @@ export default function Transactions() {
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
               {!['in', 'out'].includes(t.type) ? (
                 <TouchableOpacity onPress={() => setForm({ item: t })}>
-                  <Text style={{ color: C.green, fontSize: 12 }}>Edit</Text>
+                  <Text style={{ color: C.pink, fontSize: 12 }}>Edit</Text>
                 </TouchableOpacity>
               ) : null}
               <TouchableOpacity onPress={() => setDeleting(t)}>

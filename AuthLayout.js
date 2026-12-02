@@ -7,7 +7,7 @@ import { Text, TextInput, brandStyle } from './Typography';
 import { Ionicons } from '@expo/vector-icons';
 
 export const A = {
-  GREEN: '#BF567D', WHITE: '#FFFFFF', TINT: '#F8E3E9', TEXT: '#2A1427',
+  PINK: '#BF567D', WHITE: '#FFFFFF', TINT: '#F8E3E9', TEXT: '#2A1427',
   MUTED: '#7D6279', ERROR: '#93000A', OK: '#1B6B3A',
 };
 export const LOGO = 'https://i.imgur.com/pp33Gkx.png';
@@ -45,7 +45,7 @@ export function useAuthMetrics(rows = 3, extra = 0) {
 
 const makeStyles = (m) =>
   StyleSheet.create({
-    root: { flex: 1, backgroundColor: A.GREEN },
+    root: { flex: 1, backgroundColor: A.PINK },
     header: { alignItems: 'center', paddingTop: m.headerTop + topInset(), paddingBottom: m.headerBottom, paddingHorizontal: 24, flexShrink: 0 },
     headerKb: { paddingTop: 12 + topInset(), paddingBottom: 8 },
     brandRow: { flexDirection: m.stack ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: m.stack ? 14 : 10 },
@@ -75,13 +75,13 @@ const makeStyles = (m) =>
     msgBox: m.inlineErr ? { marginTop: 12 } : { height: MSG_H, justifyContent: 'center' },
 
     button: {
-      backgroundColor: A.GREEN, height: m.btnH, minHeight: m.btnH, flexShrink: 0, borderRadius: 14,
+      backgroundColor: A.PINK, height: m.btnH, minHeight: m.btnH, flexShrink: 0, borderRadius: 14,
       alignItems: 'center', justifyContent: 'center', marginTop: m.btnTop,
     },
     buttonText: { color: A.WHITE, fontSize: 17, fontWeight: '700' },
     footer: { flexDirection: 'row', justifyContent: 'center', marginTop: m.footerTop, flexShrink: 0 },
     footerText: { color: A.MUTED, fontSize: 14 },
-    footerLink: { color: A.GREEN, fontSize: 14, fontWeight: '700' },
+    footerLink: { color: A.PINK, fontSize: 14, fontWeight: '700' },
   });
 
 const Ctx = createContext(null);
@@ -118,7 +118,7 @@ export function AuthLayout({ title, tagline, rows = 3, extra = 0, children }) {
   return (
     <Ctx.Provider value={{ m, st }}>
       <KeyboardAvoidingView style={st.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <StatusBar barStyle="light-content" backgroundColor={A.GREEN} />
+        <StatusBar barStyle="light-content" backgroundColor={A.PINK} />
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}

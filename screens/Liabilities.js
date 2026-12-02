@@ -62,7 +62,7 @@ export default function Liabilities() {
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Card style={[card, { flex: 1 }]}>
           <Text style={{ color: C.muted, fontSize: 13 }}>Owed to you</Text>
-          <Text style={{ fontWeight: '700', fontSize: 20, color: C.green, marginTop: 10 }}>{peso(sum('lent'))}</Text>
+          <Text style={{ fontWeight: '700', fontSize: 20, color: C.pink, marginTop: 10 }}>{peso(sum('lent'))}</Text>
         </Card>
         <Card style={[card, { flex: 1 }]}>
           <Text style={{ color: C.muted, fontSize: 13 }}>You owe</Text>
@@ -79,7 +79,7 @@ export default function Liabilities() {
         return (
           <Card key={k} style={card}>
             <Text style={{ fontSize: 16, color: C.text }}>{g.person}</Text>
-            <Text style={{ color: net > 0 ? C.green : net < 0 ? C.red : C.muted, fontSize: 13, marginTop: 6 }}>
+            <Text style={{ color: net > 0 ? C.pink : net < 0 ? C.red : C.muted, fontSize: 13, marginTop: 6 }}>
               {net > 0 ? `Owed to you ${peso(net)}` : net < 0 ? `You owe ${peso(-net)}` : 'All settled'}
             </Text>
             {g.items.map((d) => {
@@ -90,21 +90,21 @@ export default function Liabilities() {
                 <View key={d.id} style={{ borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 10 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ color: C.text, fontSize: 13 }}>{lent ? 'You lent' : 'You borrowed'} {peso(d.amount)}</Text>
-                    <Text style={{ color: status(d) === 'Settled' ? C.green : C.muted, fontSize: 13 }}>{status(d)}</Text>
+                    <Text style={{ color: status(d) === 'Settled' ? C.pink : C.muted, fontSize: 13 }}>{status(d)}</Text>
                   </View>
                   <Text style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>{peso(paid(d))} {lent ? 'received' : 'paid'} of {peso(d.amount)}</Text>
                   <Bar pct={pct} />
-                  <Text style={{ color: C.green, fontSize: 13, marginTop: 10 }}>{pct}% repaid · {peso(left(d))} left</Text>
+                  <Text style={{ color: C.pink, fontSize: 13, marginTop: 10 }}>{pct}% repaid · {peso(left(d))} left</Text>
                   {d.due ? <Text style={{ color: C.muted, fontSize: 13, marginTop: 8 }}>Due: {d.due}</Text> : null}
                   {sg ? (
-                    <Text style={{ color: C.green, fontWeight: '600', fontSize: 16, marginTop: 4 }}>
+                    <Text style={{ color: C.pink, fontWeight: '600', fontSize: 16, marginTop: 4 }}>
                       {lent ? 'Receive' : 'Pay'} {peso(sg.amount)} per {sg.word}
                     </Text>
                   ) : null}
                   {dueText(d) && daysUntil(d.due) <= 7 ? <Text style={{ color: C.red, fontWeight: '600', fontSize: 13, marginTop: 4 }}>{dueText(d)}</Text> : null}
                   <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
                     {status(d) !== 'Settled' ? <Btn small light label={lent ? 'Receive payment' : 'Make payment'} onPress={() => setPayFor(d)} /> : null}
-                    <TouchableOpacity onPress={() => setEditing(d)}><Text style={{ color: C.green, fontSize: 13 }}>Edit</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={() => setEditing(d)}><Text style={{ color: C.pink, fontSize: 13 }}>Edit</Text></TouchableOpacity>
                     <TouchableOpacity onPress={() => setDeleting(d)}><Text style={{ color: C.red, fontSize: 13, fontWeight: '600' }}>Delete</Text></TouchableOpacity>
                   </View>
                 </View>

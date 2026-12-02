@@ -42,12 +42,12 @@ export default function Goals() {
           <Text style={{ fontWeight: '700', color: C.text, fontSize: 16 }}>{g.name}</Text>
           <Text style={{ color: C.muted, marginTop: 4 }}>{peso(g.saved)} of {peso(g.target)} by {g.date}</Text>
           <Bar pct={(g.saved / g.target) * 100} />
-          <Text style={{ color: C.green, fontWeight: '600', marginTop: 8 }}>
+          <Text style={{ color: C.pink, fontWeight: '600', marginTop: 8 }}>
             {g.saved >= g.target ? 'Goal reached' : `Save ${peso(perWeek(g))} per week`}
           </Text>
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
             {g.saved < g.target ? <Btn small light label="Add Savings" onPress={() => setPutIn(g)} /> : null}
-            <TouchableOpacity onPress={() => setEditing(g)}><Text style={{ color: C.green, fontWeight: '600' }}>Edit</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setEditing(g)}><Text style={{ color: C.pink, fontWeight: '600' }}>Edit</Text></TouchableOpacity>
             <TouchableOpacity onPress={() => setDeleting(g)}><Text style={{ color: C.red, fontWeight: '600' }}>Delete</Text></TouchableOpacity>
           </View>
         </Card>

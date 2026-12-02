@@ -62,8 +62,8 @@ export default function Bills() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <Text style={{ color: C.text, fontSize: 15 }}>Categories</Text>
         <TouchableOpacity onPress={() => setManaging(true)} style={{ flexDirection: 'row', alignItems: 'center' }} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="options-outline" size={18} color={C.green} />
-          <Text style={{ color: C.green, marginLeft: 6, fontSize: 15 }}>Manage</Text>
+          <Ionicons name="options-outline" size={18} color={C.pink} />
+          <Text style={{ color: C.pink, marginLeft: 6, fontSize: 15 }}>Manage</Text>
         </TouchableOpacity>
       </View>
 
@@ -71,7 +71,7 @@ export default function Bills() {
         <Text style={{ fontWeight: '500', color: C.text }}>30-day forecast</Text>
         {data.bills.length ? (
           <>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: run < 0 ? C.red : C.green, marginTop: 4 }}>{peso(run)}</Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: run < 0 ? C.red : C.pink, marginTop: 4 }}>{peso(run)}</Text>
             <Text style={{ color: C.muted, marginTop: 2 }}>
               Total balance on {to}, after {peso(billsTotal)} in bills. Income is not included.
             </Text>
@@ -104,7 +104,7 @@ export default function Bills() {
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
             <Btn small light label="Pay now" onPress={() => startPay(b)} />
             <TouchableOpacity onPress={() => setForm({ item: b })}>
-              <Text style={{ color: C.green, fontWeight: '600' }}>Edit</Text>
+              <Text style={{ color: C.pink, fontWeight: '600' }}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setDeleting(b)}>
               <Text style={{ color: C.red, fontWeight: '600' }}>Delete</Text>

@@ -65,5 +65,5 @@ export default function LoginScreen({ onLogin, onGoToRegister, onForgot }) {
 
 const styles = StyleSheet.create({
   forgot: { alignSelf: 'flex-end', marginTop: 12 },
-  forgotText: { color: A.GREEN, fontWeight: '600', fontSize: 14 },
+  forgotText: { color: A.PINK, fontWeight: '600', fontSize: 14 },
 });
