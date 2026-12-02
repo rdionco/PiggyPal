@@ -167,10 +167,7 @@ export function CategoryModal({ visible, onClose }) {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const prettyDate = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-};
+const prettyDate = (iso) => iso;
 
 function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
   const start = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : today();
@@ -226,9 +223,8 @@ function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-        {!required ? <View style={{ flex: 1 }}><Btn light label="Clear" onPress={onClear} /></View> : null}
-        <View style={{ flex: 1 }}><Btn light label="Today" onPress={() => onPick(t)} /></View>
-        <View style={{ flex: 1 }}><Btn label="Cancel" onPress={onCancel} /></View>
+        <View style={{ flex: 1 }}><Btn light label="Cancel" onPress={onCancel} /></View>
+        <View style={{ flex: 1 }}><Btn label="Today" onPress={() => onPick(t)} /></View>
       </View>
     </View>
   );
@@ -290,6 +286,28 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
   }, [managing]);
 
   const lab = (f) => (typeof f.label === 'function' ? f.label(v) : f.label);
+  const optsOf = (f) => {
+    if (!f.options) return f.options;
+    const ex = f.exclude ? f.exclude(v) : [];
+    return ex.length ? f.options.filter((o) => !ex.includes(o.value)) : f.options;
+  };
+
+  useEffect(() => {
+    setV((cur) => {
+      const next = { ...cur };
+      let changed = false;
+      fields.forEach((f) => {
+        if (!f.exclude || !f.options) return;
+        const ex = f.exclude(cur);
+        if (ex.includes(cur[f.key])) {
+          const ok = f.options.find((o) => !ex.includes(o.value));
+          next[f.key] = ok ? ok.value : '';
+          changed = true;
+        }
+      });
+      return changed ? next : cur;
+    });
+  }, [v]);
   const pf = picking ? fields.find((x) => x.key === picking.key) : null;
   const isOpen = (f) => !!picking && picking.kind === 'dropdown' && picking.key === f.key;
 
@@ -315,7 +333,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
           {pf && picking.kind === 'select' ? (
             <SelectList
               title={lab(pf)}
-              options={pf.options}
+              options={optsOf(pf)}
               value={v[pf.key]}
               onPick={(val) => { setV({ ...v, [pf.key]: val }); setPicking(null); }}
               onCancel={() => setPicking(null)}
@@ -357,25 +375,25 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                       </Text>
                       <Ionicons name="calendar-outline" size={22} color={C.green} />
                     </TouchableOpacity>
-                  ) : f.select && f.options && f.options.length ? (
+                  ) : f.select && optsOf(f) && optsOf(f).length ? (
                     <View>
                       <TouchableOpacity
                         style={[s.input, s.pickRow, f.outlined && { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.text }]}
                         onPress={() => setPicking(f.dropdown ? (isOpen(f) ? null : { key: f.key, kind: 'dropdown' }) : { key: f.key, kind: 'select' })}
                       >
                         <Text style={{ flex: 1, fontSize: 16, color: C.text }}>
-                          {(f.options.find((o) => o.value === v[f.key]) || {}).label || 'Choose'}
+                          {(optsOf(f).find((o) => o.value === v[f.key]) || {}).label || 'Choose'}
                         </Text>
-                        {(f.options.find((o) => o.value === v[f.key]) || {}).right ? (
+                        {(optsOf(f).find((o) => o.value === v[f.key]) || {}).right ? (
                           <Text style={{ color: C.green, fontWeight: '700', fontSize: 16, marginRight: 10 }}>
-                            {(f.options.find((o) => o.value === v[f.key]) || {}).right}
+                            {(optsOf(f).find((o) => o.value === v[f.key]) || {}).right}
                           </Text>
                         ) : null}
                         <Ionicons name="caret-down" size={16} color={C.muted} />
                       </TouchableOpacity>
                       {isOpen(f) ? (
                         <View style={s.dropdown}>
-                          {f.options.map((o) => (
+                          {optsOf(f).map((o) => (
                             <TouchableOpacity
                               key={o.value}
                               onPress={() => { setV({ ...v, [f.key]: o.value }); setPicking(null); }}
@@ -389,9 +407,9 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                       ) : null}
                     </View>
                   ) : f.options ? (
-                    f.options.length ? (
+                    optsOf(f).length ? (
                       <View style={s.chips}>
-                        {f.options.map((o) => (
+                        {optsOf(f).map((o) => (
                           <TouchableOpacity
                             key={o.value}
                             onPress={() => setV({ ...v, [f.key]: o.value })}

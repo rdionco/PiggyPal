@@ -20,6 +20,8 @@ export default function Transactions() {
 
   const wName = (id) => (data.wallets.find((w) => w.id === id) || {}).name || '?';
   const cName = (id) => (data.cats.find((c) => c.id === id) || {}).name || 'Uncategorized';
+  const isCash = (id) => ((data.wallets.find((w) => w.id === id) || {}).name || '').trim().toLowerCase() === 'cash';
+  const cashIds = data.wallets.filter((w) => w.name.trim().toLowerCase() === 'cash').map((w) => w.id);
   const wOpts = data.wallets.map((w) => ({ value: w.id, label: w.name, right: peso(balance(data, w)) }));
   const cOpts = data.cats.map((c) => ({ value: c.id, label: c.name }));
   const catOpts = [{ value: '', label: 'Uncategorized' }, ...cOpts];
@@ -56,6 +58,7 @@ export default function Transactions() {
       rec.amount = Number(v.amount);
       if (v.type === 'transfer') {
         if (v.wallet === v.to) return 'Choose two different wallets.';
+        if (isCash(v.wallet) && isCash(v.to)) return 'You cannot transfer from Cash to Cash.';
         rec.to = v.to;
         rec.fee = Number(v.fee || 0);
         if (rec.fee < 0) return 'The transfer fee cannot be negative.';
@@ -165,7 +168,7 @@ export default function Transactions() {
           },
           { key: 'amount', label: 'Amount (₱)', number: true, required: true, initial: e ? e.amount : undefined, show: (v) => v.type !== 'split' },
           { key: 'wallet', label: 'Wallet (from)', options: wOpts, select: true, initial: e ? e.wallet : undefined },
-          { key: 'to', label: 'To wallet', options: wOpts, select: true, initial: e && e.to ? e.to : (wOpts[1] || wOpts[0] || {}).value, show: (v) => v.type === 'transfer' },
+          { key: 'to', label: 'To wallet', options: wOpts, select: true, initial: e && e.to ? e.to : (wOpts[1] || wOpts[0] || {}).value, show: (v) => v.type === 'transfer', exclude: (v) => (isCash(v.wallet) ? cashIds : []).concat(v.wallet ? [v.wallet] : []) },
           { key: 'fee', label: 'Transfer fee (₱)', number: true, initial: e ? e.fee : '0', show: (v) => v.type === 'transfer' },
           { key: 'cat', label: 'Category', options: catOpts, manage: true, initial: e ? e.cat || '' : (cOpts[0] || {}).value || '', show: (v) => v.type === 'expense' },
           ...splitFields,

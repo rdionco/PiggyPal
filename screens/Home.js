@@ -96,7 +96,7 @@ export default function Home() {
         onSubmit={saveWallet}
         fields={[
           { key: 'name', label: 'Name', required: true, placeholder: 'e.g. Bank 1' },
-          { key: 'start', label: 'Starting balance (₱)', number: true, initial: '0' },
+          { key: 'start', label: 'Starting balance (₱)', number: true, initial: '0.00' },
         ]}
       />
       <FormModal
@@ -117,7 +117,7 @@ export default function Home() {
         }}
         fields={[
           { key: 'name', label: 'Name', required: true, initial: editing ? editing.name : '' },
-          { key: 'balance', label: 'Current balance (₱)', number: true, required: true, initial: editing ? balance(data, editing) : '' },
+          { key: 'balance', label: 'Current balance (₱)', number: true, required: true, initial: editing ? balance(data, editing).toFixed(2) : '0.00' },
         ]}
       />
       <ConfirmModal
