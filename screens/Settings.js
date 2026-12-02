@@ -53,8 +53,8 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }
         requireFilled
         onClose={() => setClear(false)}
         onSubmit={async (v) => {
-          const ok = await onVerifyPassword(v.pw);
-          if (!ok) return 'Incorrect password.';
+          const bad = await onVerifyPassword(v.pw);
+          if (bad) return bad;
           resetData();
         }}
         fields={[{ key: 'pw', label: 'Enter your password to confirm', placeholder: 'Enter your password', secure: true, required: true }]}
@@ -68,9 +68,9 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }
         requireFilled
         onClose={() => setDel(false)}
         onSubmit={async (v) => {
-          const ok = await onVerifyPassword(v.pw);
-          if (!ok) return 'Incorrect password.';
-          await onDeleteAccount();
+          const bad = await onVerifyPassword(v.pw);
+          if (bad) return bad;
+          return onDeleteAccount();
         }}
         fields={[{ key: 'pw', label: 'Enter your password to confirm', placeholder: 'Enter your password', secure: true, required: true }]}
       />

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, NoticeModal, CategoryModal, C } from '../ui';
+import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, NoticeModal, CategoryModal, PickModal, C } from '../ui';
 import { useStore, balance, peso, today, badDate, addDays, nextDue, everyLabel, occurrences, overdraftError, budgetError } from '../store';
 
 export default function Bills() {
@@ -11,6 +11,8 @@ export default function Bills() {
   const [deleting, setDeleting] = useState(null);
   const [notice, setNotice] = useState('');
   const [managing, setManaging] = useState(false);
+  const [paying, setPaying] = useState(null);
+  const [chosen, setChosen] = useState(null);
   const e = form && form.item;
   const wOpts = data.wallets.map((w) => ({ value: w.id, label: w.name, right: peso(balance(data, w)) }));
   const cOpts = [{ value: '', label: 'Uncategorized' }, ...data.cats.map((c) => ({ value: c.id, label: c.name }))];
@@ -30,19 +32,28 @@ export default function Bills() {
   const low = rows.find((r) => r.run < 0);
 
   const save = (v) => {
-    if (!v.wallet) return 'Add a wallet first.';
     if (!(Number(v.amount) > 0)) return 'Enter an amount greater than 0.';
     if (badDate(v.next)) return 'Use the date format YYYY-MM-DD.';
-    const rec = { name: v.name.trim(), amount: Number(v.amount), wallet: v.wallet, cat: v.cat, every: v.every, next: v.next };
-    if (e) patch('bills', e.id, (b) => ({ ...b, ...rec }));
+    const rec = { name: v.name.trim(), amount: Number(v.amount), cat: v.cat, every: v.every, next: v.next };
+    if (e) patch('bills', e.id, (b) => { const { wallet, ...rest } = b; return { ...rest, ...rec }; });
     else add('bills', rec);
   };
 
-  const payNow = (b) => {
-    const next = [...data.txs, { id: 'new', type: 'expense', amount: b.amount, wallet: b.wallet, cat: b.cat, date: today() }];
+  const startPay = (b) => {
+    if (!data.wallets.length) return setNotice('Add a wallet first.');
+    setChosen(null);
+    setPaying(b);
+  };
+
+  const confirmPay = () => {
+    const b = paying;
+    const wallet = chosen.value;
+    const next = [...data.txs, { id: 'new', type: 'expense', amount: b.amount, wallet, cat: b.cat, date: today() }];
     const over = overdraftError(data, next) || budgetError(data, next);
+    setPaying(null);
+    setChosen(null);
     if (over) return setNotice(over);
-    add('txs', { type: 'expense', amount: b.amount, wallet: b.wallet, cat: b.cat, note: b.name, date: today() });
+    add('txs', { type: 'expense', amount: b.amount, wallet, cat: b.cat, note: b.name, date: today() });
     patch('bills', b.id, (x) => ({ ...x, next: nextDue(x.next, x.every) }));
   };
 
@@ -91,7 +102,7 @@ export default function Bills() {
             {everyLabel(b.every)} · next due {b.next}
           </Text>
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
-            <Btn small light label="Pay now" onPress={() => payNow(b)} />
+            <Btn small light label="Pay now" onPress={() => startPay(b)} />
             <TouchableOpacity onPress={() => setForm({ item: b })}>
               <Text style={{ color: C.green, fontWeight: '600' }}>Edit</Text>
             </TouchableOpacity>
@@ -110,7 +121,6 @@ export default function Bills() {
         fields={[
           { key: 'name', label: 'Bill', required: true, placeholder: 'e.g. Rent', initial: e ? e.name : undefined },
           { key: 'amount', label: 'Amount (₱)', number: true, required: true, initial: e ? e.amount : undefined },
-          { key: 'wallet', label: 'Pay from', options: wOpts, select: true, dropdown: true, initial: e ? e.wallet : undefined },
           { key: 'cat', label: 'Category', options: cOpts, manage: true, initial: e ? e.cat || '' : (cOpts[1] || {}).value || '' },
           {
             key: 'every', label: 'Repeats', initial: e ? e.every : undefined,
@@ -125,6 +135,23 @@ export default function Bills() {
         message="This bill will be removed from your forecast. Payments you already made stay in Transactions."
         onCancel={() => setDeleting(null)}
         onConfirm={() => remove('bills', deleting.id)}
+      />
+      <PickModal
+        visible={!!paying && !chosen}
+        title="Pay from"
+        options={wOpts}
+        onPick={(val) => setChosen(wOpts.find((o) => o.value === val) || null)}
+        onCancel={() => setPaying(null)}
+      />
+      <ConfirmModal
+        visible={!!paying && !!chosen}
+        title={chosen ? `Use ${chosen.label}?` : ''}
+        message={paying && chosen ? `${paying.name} (${peso(paying.amount)}) will be paid from ${chosen.label}.` : ''}
+        confirmLabel="Yes"
+        cancelLabel="No"
+        danger={false}
+        onConfirm={confirmPay}
+        onCancel={() => setChosen(null)}
       />
       <CategoryModal visible={managing} onClose={() => setManaging(false)} />
       <NoticeModal visible={!!notice} title="Can't pay this bill" message={notice} onClose={() => setNotice('')} />

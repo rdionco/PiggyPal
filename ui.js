@@ -234,13 +234,13 @@ function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
   );
 }
 
-function SelectList({ title, options, value, onPick, onCancel }) {
+function SelectList({ title, options, value, onPick, onCancel, bordered }) {
   return (
     <View style={{ flexShrink: 1 }}>
       <Text style={s.sheetTitle}>{title}</Text>
       <ScrollView style={{ marginTop: 8 }}>
         {options.map((o) => (
-          <TouchableOpacity key={o.value} onPress={() => onPick(o.value)} style={[s.selRow, o.value === value && { backgroundColor: C.tint }]}>
+          <TouchableOpacity key={o.value} onPress={() => onPick(o.value)} style={[s.selRow, bordered && { borderWidth: 1.5, borderColor: C.line, marginBottom: 8 }, o.value === value && { backgroundColor: C.tint }]}>
             <Text style={{ flex: 1, color: C.text, fontSize: 16, fontWeight: o.value === value ? '700' : '400' }}>{o.label}</Text>
             {o.right ? <Text style={{ color: C.green, fontWeight: '700' }}>{o.right}</Text> : null}
           </TouchableOpacity>
@@ -409,7 +409,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                       <View style={s.pwRow}>
                         <TextInput
                           style={[{ flex: 1, height: 48, fontSize: 16, color: C.text }, Platform.OS === 'web' && { outlineStyle: 'none' }]}
-                          value={v[f.key]}
+                          value={v[f.key] ?? ''}
                           onChangeText={(t) => setV({ ...v, [f.key]: t })}
                           placeholder={f.placeholder}
                           placeholderTextColor="#B08AAA"
@@ -428,7 +428,7 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
                     ) : (
                       <TextInput
                         style={s.input}
-                        value={v[f.key]}
+                        value={v[f.key] ?? ''}
                         onChangeText={(t) => setV({ ...v, [f.key]: t })}
                         keyboardType={f.number ? 'decimal-pad' : 'default'}
                         placeholder={f.placeholder}
@@ -454,7 +454,20 @@ export function FormModal({ visible, title, message, danger, fields, onSubmit, o
   );
 }
 
-export function ConfirmModal({ visible, title, message, confirmLabel = 'Delete', onConfirm, onCancel }) {
+export function PickModal({ visible, title, options, value, onPick, onCancel }) {
+  const mobile = useWindowDimensions().width < 768;
+  return (
+    <Modal visible={visible} transparent animationType={mobile ? "slide" : "fade"} onRequestClose={onCancel}>
+      <View style={[s.dialogOverlay, mobile && s.mobileOverlay]}>
+        <View style={[s.dialogBox, { maxHeight: '88%', maxWidth: 480 }, mobile && s.mobileSheet]}>
+          <SelectList title={title} options={options} value={value} onPick={onPick} onCancel={onCancel} bordered />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+export function ConfirmModal({ visible, title, message, confirmLabel = 'Delete', cancelLabel = 'Cancel', danger = true, onConfirm, onCancel }) {
   const mobile = useWindowDimensions().width < 768;
   const [err, setErr] = useState('');
 
@@ -476,8 +489,8 @@ export function ConfirmModal({ visible, title, message, confirmLabel = 'Delete',
           {message ? <Text style={s.dialogMsg}>{message}</Text> : null}
           {err ? <Text style={s.err}>{err}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-            <View style={{ flex: 1 }}><Btn label="Cancel" light onPress={onCancel} /></View>
-            <View style={{ flex: 1 }}><Btn label={confirmLabel} danger onPress={go} /></View>
+            <View style={{ flex: 1 }}><Btn label={cancelLabel} light onPress={onCancel} /></View>
+            <View style={{ flex: 1 }}><Btn label={confirmLabel} danger={danger} onPress={go} /></View>
           </View>
         </View>
       </View>
