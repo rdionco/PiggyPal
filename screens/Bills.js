@@ -6,7 +6,7 @@ import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, NoticeModal, Categor
 import { useStore, balance, peso, today, badDate, addDays, nextDue, everyLabel, occurrences, overdraftError, budgetError } from '../store';
 
 export default function Bills() {
-  const { data, add, patch, remove, addCat } = useStore();
+  const { data, add, patch, remove, payBill } = useStore();
   const [form, setForm] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [notice, setNotice] = useState('');
@@ -34,9 +34,9 @@ export default function Bills() {
   const save = (v) => {
     if (!(Number(v.amount) > 0)) return 'Enter an amount greater than 0.';
     if (badDate(v.next)) return 'Use the date format YYYY-MM-DD.';
-    const rec = { name: v.name.trim(), amount: Number(v.amount), cat: v.cat, every: v.every, next: v.next };
-    if (e) patch('bills', e.id, (b) => { const { wallet, ...rest } = b; return { ...rest, ...rec }; });
-    else add('bills', rec);
+    const rec = { wallet:v.wallet, name: v.name.trim(), amount: Number(v.amount), cat: v.cat, every: v.every, next: v.next };
+    if (e) return patch('bills', e.id, (b) => { const { wallet, ...rest } = b; return { ...rest, ...rec }; });
+    else return add('bills', rec);
   };
 
   const startPay = (b) => {
@@ -45,16 +45,16 @@ export default function Bills() {
     setPaying(b);
   };
 
-  const confirmPay = () => {
+  const confirmPay = async () => {
     const b = paying;
     const wallet = chosen.value;
     const next = [...data.txs, { id: 'new', type: 'expense', amount: b.amount, wallet, cat: b.cat, date: today() }];
     const over = overdraftError(data, next) || budgetError(data, next);
+    if (over) return over;
+    const error = await payBill(b.id, wallet);
+    if (error) return error;
     setPaying(null);
     setChosen(null);
-    if (over) return setNotice(over);
-    add('txs', { type: 'expense', amount: b.amount, wallet, cat: b.cat, note: b.name, date: today() });
-    patch('bills', b.id, (x) => ({ ...x, next: nextDue(x.next, x.every) }));
   };
 
   return (
@@ -121,6 +121,7 @@ export default function Bills() {
         fields={[
           { key: 'name', label: 'Bill', required: true, placeholder: 'e.g. Rent', initial: e ? e.name : undefined },
           { key: 'amount', label: 'Amount (₱)', number: true, required: true, initial: e ? e.amount : undefined },
+          { key: 'wallet', label: 'Wallet', options:wOpts, required:true, initial:e?.wallet||wOpts[0]?.value },
           { key: 'cat', label: 'Category', options: cOpts, manage: true, initial: e ? e.cat || '' : (cOpts[1] || {}).value || '' },
           {
             key: 'every', label: 'Repeats', initial: e ? e.every : undefined,

@@ -83,7 +83,7 @@ export default function Budgets() {
         onSubmit={(v) => {
           if (badDate(v.start) || badDate(v.end)) return 'Use the date format YYYY-MM-DD.';
           if (v.start > v.end) return 'Start date must be before the end date.';
-          setCycle({ start: v.start, end: v.end });
+          return setCycle({ start: v.start, end: v.end });
         }}
         fields={[
           { key: 'start', label: 'Start date', date: true, required: true, initial: data.cycle.start },

@@ -72,8 +72,8 @@ export default function Transactions() {
     const over = overdraftError(data, next) || budgetError(data, next);
     if (over) return over;
 
-    if (e) patch('txs', e.id, (t) => ({ ...t, ...rec }));
-    else add('txs', rec);
+    if (e) return patch('txs', e.id, (t) => ({ ...t, ...rec }));
+    else return add('txs', rec);
   };
 
   const sign = (t) => (['income', 'in'].includes(t.type) ? 1 : t.type === 'transfer' ? 0 : -1);
@@ -191,7 +191,7 @@ export default function Transactions() {
         onConfirm={() => {
           const over = overdraftError(data, data.txs.filter((t) => t.id !== deleting.id), 'remove');
           if (over) return over;
-          remove('txs', deleting.id);
+          return remove('txs', deleting.id);
         }}
       />
     </Screen>

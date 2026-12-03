@@ -9,7 +9,7 @@ const left = (d) => d.amount - paid(d);
 const card = { borderRadius: 20, padding: 16 };
 
 export default function Liabilities() {
-  const { data, add, patch, remove, removeTxsBy } = useStore();
+  const { data, add, patch, remove, payDebt } = useStore();
   const [newOpen, setNewOpen] = useState(false);
   const [payFor, setPayFor] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -41,20 +41,17 @@ export default function Liabilities() {
     const txType = v.kind === 'lent' ? 'out' : 'in';
     const over = overdraftError(data, [...data.txs, { id: 'new', type: txType, amount, wallet: v.wallet }]);
     if (over) return over;
-    const id = add('debts', { person: v.person.trim(), kind: v.kind, amount, due: v.due, plan: v.plan || 'flexible', payments: [] });
-    add('txs', { type: txType, amount, wallet: v.wallet, note: `Liability: ${v.person.trim()}`, date: today(), debtId: id });
+    return add('debts', {person:v.person.trim(),kind:v.kind,amount,due:v.due,plan:v.plan||'flexible',wallet:v.wallet});
   };
 
   const pay = (v) => {
     const amount = Number(v.amount);
     if (!(amount > 0)) return 'Enter an amount greater than 0.';
     if (amount > left(payFor)) return `That is more than the ${peso(left(payFor))} left.`;
-    if (badDate(v.date)) return 'Use the date format YYYY-MM-DD.';
     const payType = payFor.kind === 'lent' ? 'in' : 'out';
     const over = overdraftError(data, [...data.txs, { id: 'new', type: payType, amount, wallet: v.wallet }]);
     if (over) return over;
-    patch('debts', payFor.id, (d) => ({ ...d, payments: [...d.payments, { amount, date: v.date }] }));
-    add('txs', { type: payType, amount, wallet: v.wallet, note: `Liability payment: ${payFor.person}`, date: v.date, debtId: payFor.id });
+    return payDebt(payFor.id, amount, v.wallet);
   };
 
   return (
@@ -139,7 +136,6 @@ export default function Liabilities() {
             initial: payFor && suggestedInstallment(payFor) ? Math.min(left(payFor), Math.round(suggestedInstallment(payFor).amount * 100) / 100) : undefined,
           },
           { key: 'wallet', label: payFor && payFor.kind === 'borrowed' ? 'Pay from wallet' : 'Receive into wallet', options: wOpts, select: true },
-          { key: 'date', label: 'Date', date: true, required: true, initial: today() },
         ]}
       />
       <FormModal
@@ -150,7 +146,7 @@ export default function Liabilities() {
           if (v.due && badDate(v.due)) return 'Use the date format YYYY-MM-DD.';
           const planProblem = planErr(v);
           if (planProblem) return planProblem;
-          patch('debts', editing.id, (d) => ({ ...d, person: v.person.trim(), due: v.due, plan: v.plan }));
+          return patch('debts', editing.id, (d) => ({ ...d, person: v.person.trim(), due: v.due, plan: v.plan }));
         }}
         fields={[
           { key: 'person', label: 'Person', required: true, initial: editing ? editing.person : '' },
@@ -163,17 +159,9 @@ export default function Liabilities() {
         title={deleting ? `Delete liability with ${deleting.person}?` : ''}
         submitLabel="Delete"
         onClose={() => setDeleting(null)}
-        onSubmit={(v) => {
-          if (v.txs === 'remove') {
-            const over = overdraftError(data, data.txs.filter((t) => t.debtId !== deleting.id), 'remove');
-            if (over) return over;
-          }
-          remove('debts', deleting.id);
-          if (v.txs === 'remove') removeTxsBy('debtId', deleting.id);
-        }}
-        fields={[
-          { key: 'txs', label: 'Wallet transactions linked to it', options: [{ value: 'remove', label: 'Remove them' }, { value: 'keep', label: 'Keep them' }] },
-        ]}
+        message="Unpaid money movement will be reversed. Liabilities with payments cannot be deleted."
+        onSubmit={() => remove('debts', deleting.id)}
+        fields={[]}
       />
     </Screen>
   );

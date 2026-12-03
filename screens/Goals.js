@@ -5,7 +5,7 @@ import { Screen, Card, Btn, Bar, Empty, FormModal, C } from '../ui';
 import { useStore, peso, today, badDate, overdraftError, balance } from '../store';
 
 export default function Goals() {
-  const { data, add, patch, remove, removeTxsBy } = useStore();
+  const { data, add, patch, remove, fundGoal } = useStore();
   const [newOpen, setNewOpen] = useState(false);
   const [putIn, setPutIn] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -15,7 +15,7 @@ export default function Goals() {
   const create = (v) => {
     if (badDate(v.date)) return 'Use the date format YYYY-MM-DD.';
     if (!(Number(v.target) > 0)) return 'Target must be greater than 0.';
-    add('goals', { name: v.name.trim(), target: Number(v.target), date: v.date, saved: 0 });
+    return add('goals', { name: v.name.trim(), target: Number(v.target), date: v.date, saved: 0 });
   };
 
   const addSavings = (v) => {
@@ -24,8 +24,7 @@ export default function Goals() {
     if (!(amount > 0)) return 'Enter an amount greater than 0.';
     const over = overdraftError(data, [...data.txs, { id: 'new', type: 'out', amount, wallet: v.wallet }]);
     if (over) return over;
-    patch('goals', putIn.id, (g) => ({ ...g, saved: g.saved + amount }));
-    add('txs', { type: 'out', amount, wallet: v.wallet, note: `Savings: ${putIn.name}`, date: today(), goalId: putIn.id });
+    return fundGoal(putIn.id, amount, v.wallet);
   };
 
   const perWeek = (g) => {
@@ -81,7 +80,7 @@ export default function Goals() {
         onSubmit={(v) => {
           if (badDate(v.date)) return 'Use the date format YYYY-MM-DD.';
           if (!(Number(v.target) > 0)) return 'Target must be greater than 0.';
-          patch('goals', editing.id, (g) => ({ ...g, name: v.name.trim(), target: Number(v.target), date: v.date }));
+          return patch('goals', editing.id, (g) => ({ ...g, name: v.name.trim(), target: Number(v.target), date: v.date }));
         }}
         fields={[
           { key: 'name', label: 'Goal', required: true, initial: editing ? editing.name : '' },
@@ -94,13 +93,9 @@ export default function Goals() {
         title={deleting ? `Delete ${deleting.name}?` : ''}
         submitLabel="Delete"
         onClose={() => setDeleting(null)}
-        onSubmit={(v) => {
-          remove('goals', deleting.id);
-          if (v.txs === 'remove') removeTxsBy('goalId', deleting.id);
-        }}
-        fields={[
-          { key: 'txs', label: 'Wallet transactions linked to it', options: [{ value: 'remove', label: 'Remove them' }, { value: 'keep', label: 'Keep them' }] },
-        ]}
+        message="Delete this goal? Saved funds are not returned to the wallet."
+        onSubmit={() => remove('goals', deleting.id)}
+        fields={[]}
       />
     </Screen>
   );

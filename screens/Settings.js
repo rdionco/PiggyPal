@@ -4,8 +4,9 @@ import { Text } from '../Typography';
 import { Screen, Card, Btn, FormModal, ConfirmModal, C } from '../ui';
 import { useStore } from '../store';
 
-export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }) {
+export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount, onEnroll }) {
   const { resetData } = useStore();
+  const [recovery,setRecovery]=useState(false);
   const [clear, setClear] = useState(false);
   const [del, setDel] = useState(false);
   const [out, setOut] = useState(false);
@@ -32,6 +33,8 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }
         </Text>
         <Btn light label="Delete account" onPress={() => setDel(true)} />
       </Card>
+      <Btn light label="Set or change recovery answer" onPress={()=>setRecovery(true)} />
+      <FormModal visible={recovery} title="Recovery answer" onClose={()=>setRecovery(false)} onSubmit={v=>onEnroll(v.pw,v.answer)} fields={[{key:"pw",label:"Current password",secure:true,required:true},{key:"answer",label:"Name of your first pet",secure:true,required:true}]} requireFilled />
       <Btn label="Log out" onPress={() => setOut(true)} />
 
       <ConfirmModal
@@ -55,7 +58,7 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }
         onSubmit={async (v) => {
           const bad = await onVerifyPassword(v.pw);
           if (bad) return bad;
-          resetData();
+          return resetData(v.pw);
         }}
         fields={[{ key: 'pw', label: 'Enter your password to confirm', placeholder: 'Enter your password', secure: true, required: true }]}
       />
@@ -70,7 +73,7 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount }
         onSubmit={async (v) => {
           const bad = await onVerifyPassword(v.pw);
           if (bad) return bad;
-          return onDeleteAccount();
+          return onDeleteAccount(v.pw);
         }}
         fields={[{ key: 'pw', label: 'Enter your password to confirm', placeholder: 'Enter your password', secure: true, required: true }]}
       />

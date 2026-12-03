@@ -3,8 +3,6 @@ import { View, TouchableOpacity, StyleSheet, ScrollView, useWindowDimensions, Im
 import { Text, brandStyle } from './Typography';
 import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Crypto from 'expo-crypto';
 import { supabase } from './supabase';
 import LoginScreen from './screens/LogInScreen';
 import RegisterScreen from './screens/RegisterScreen';
@@ -35,13 +33,6 @@ const BOTTOM = [
   { key: 'settings', label: 'Settings', icon: 'settings-outline' },
   { key: 'account', label: 'Account', icon: 'person-outline' },
 ];
-
-const hashPw = async (value, salt) => {
-  let h = salt + value;
-  for (let i = 0; i < 300; i++) h = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, h + salt);
-  return h;
-};
-const norm = (s) => s.trim().toLowerCase();
 
 const toUser = (u) =>
   u ? { id: u.id, email: (u.email || '').toLowerCase(), name: u.user_metadata?.name || (u.email || '?').split('@')[0] } : null;
@@ -107,7 +98,7 @@ export default function App() {
       const { data, error } = await supabase.auth.signUp({
         email: e,
         password,
-        options: { data: { name, answer_hash: await hashPw(norm(answer), e) } },
+        options: { data: { name } },
       });
       if (error) return friendly(error);
       if (data.user && data.user.identities && data.user.identities.length === 0) {
@@ -116,6 +107,8 @@ export default function App() {
       if (!data.session) {
         return { notice: 'Account created! We sent a confirmation link to your email. Confirm it, then log in.' };
       }
+      const {error: enrollmentError} = await supabase.rpc('piggypal_enroll_answer', {answer:answer.trim()});
+      if (enrollmentError) return 'Account created, but recovery answer could not be saved. Set it in Settings.';
       setTab('home');
       return null;
     } catch (e) {
@@ -126,13 +119,9 @@ export default function App() {
   const reset = async ({ email, answer, password }) => {
     try {
       const e = email.trim().toLowerCase();
-      const { data, error } = await supabase.rpc('reset_password_with_answer', {
-        p_email: e,
-        p_answer_hash: await hashPw(norm(answer), e),
-        p_new_password: password,
-      });
+      const { data, error } = await supabase.functions.invoke('piggypal-recovery', {body:{email:e,answer:answer.trim(),password}});
       if (error) return friendly(error);
-      return data ? null : 'Email or recovery answer is incorrect.';
+      return data?.ok === true ? null : 'Email or recovery answer is incorrect.';
     } catch (err) {
       return friendly(err);
     }
@@ -165,26 +154,21 @@ export default function App() {
 
   // Deletes the Supabase account itself (via the delete_my_account SQL function), then
   // clears local data. If the server call fails nothing is wiped and the error is returned.
-  const deleteAccount = async () => {
-    const key = 'piggypal-v1-' + user.email;
-    try {
-      const { error } = await supabase.rpc('delete_my_account');
-      if (error) {
-        if (/could not find the function|PGRST202|schema cache/i.test(`${error.code || ''} ${error.message || ''}`)) {
-          return 'Account deletion is not set up on the server yet. Run supabase_setup.sql in Supabase, then try again.';
-        }
-        return friendly(error);
-      }
-    } catch (e) {
-      return friendly(e);
-    }
-    await AsyncStorage.removeItem(key).catch(() => {});
-    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-    setMode('login');
-    return null;
+  const deleteAccount = async (password) => {
+    const {error} = await supabase.rpc('piggypal_delete_account',{password});
+    if(error)return friendly(error);
+    await supabase.auth.signOut({scope:'local'});
+    setMode('login');return null;
+  };
+  const enroll = async (password,answer) => {
+    const bad=await verifyPassword(password);if(bad)return bad;
+    const {error}=await supabase.rpc('piggypal_enroll_answer',{answer:answer.trim()});
+    return error?friendly(error):null;
   };
 
   const rename = async (name) => {
+    const {error: profileError} = await supabase.rpc('piggypal_save',{action:'name',fields:{name}});
+    if(profileError)return friendly(profileError);
     const { data, error } = await supabase.auth.updateUser({ data: { name } });
     if (error) return friendly(error);
     setUser(toUser(data.user));
@@ -210,7 +194,7 @@ export default function App() {
     utang: <Utang />,
     goals: <Goals />,
     account: <Account user={user} onRename={rename} onChangePassword={changePassword} />,
-    settings: <Settings onLogout={logout} onVerifyPassword={verifyPassword} onDeleteAccount={deleteAccount} />,
+    settings: <Settings onLogout={logout} onVerifyPassword={verifyPassword} onDeleteAccount={deleteAccount} onEnroll={enroll} />,
   };
 
   const sideItem = (t) => (
@@ -221,7 +205,7 @@ export default function App() {
   );
 
   return (
-    <StoreProvider userId={user.email}>
+    <StoreProvider key={user.id} userId={user.id}>
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
         {wide ? (
           <View style={s.side}>

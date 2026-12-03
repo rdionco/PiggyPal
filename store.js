@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
+import { AppState, View, ActivityIndicator, Text, Button } from 'react-native';
+import { supabase } from './supabase';
 
 const Ctx = createContext(null);
 export const addYear = (s) => {
@@ -76,14 +77,8 @@ export const minBalance = (d, w, txs = d.txs, start = w.start) => {
 
 export const overdraftError = (d, txs, action = 'spend') => {
   for (const w of d.wallets) {
-    const before = minBalance(d, w);
-    const after = minBalance(d, w, txs);
-    if (after.min < -0.005 && after.min < before.min - 0.005) {
-      const on = after.date ? ` on ${after.date}` : '';
-      return action === 'remove'
-        ? `Can't do that: it would put ${w.name} below ${peso(0)}${on}.`
-        : `Not enough balance in ${w.name}${on}. This would put it below ${peso(0)}.`;
-    }
+    const after = Number(w.start || 0) + txs.reduce((sum,t)=>sum+effect(t,w.id),0);
+    if (after < -0.005) return `Not enough balance in ${w.name}.`;
   }
   return null;
 };
@@ -144,7 +139,7 @@ const dropUnusedGifts = (d) => {
   return { ...d, cats: d.cats.filter((c) => !(c.id === 'c4' && c.name === 'Gifts' && !Number(c.limit) && !used)) };
 };
 
-export const paid = (debt) => debt.payments.reduce((s, p) => s + Number(p.amount), 0);
+export const paid = (debt) => Number(debt.paidAmount || 0);
 
 export const PLANS = [
   { value: 'daily', label: 'Daily' },
@@ -176,42 +171,63 @@ export const suggestedInstallment = (debt) => {
   return { amount: remaining / periods, periods, word: PLAN_WORD[debt.plan] };
 };
 
+// Supabase is authoritative; never replay local wallet movements.
 export function StoreProvider({ userId, children }) {
-  const KEY = 'piggypal-v1-' + userId;
   const [data, setData] = useState(null);
-
-  useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((v) => setData(v ? dropUnusedGifts({ ...initial(), ...JSON.parse(v) }) : initial()))
-      .catch(() => setData(initial()));
-  }, [KEY]);
-
-  useEffect(() => {
-    if (data) AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
-  }, [data]);
-
-  if (!data) return null;
-
-  const add = (key, item) => {
-    const id = uid();
-    setData((d) => ({ ...d, [key]: [...d[key], { id, ...item }] }));
-    return id;
+  const [error, setError] = useState('');
+  const busy = useRef(false);
+  const generation = useRef(0);
+  const refresh = useCallback(async () => {
+    const seq = ++generation.current;
+    const read = async (table, key) => {
+      const rows = [];
+      for (let offset = 0;; offset += 500) {
+        const {data, error} = await supabase.from(table).select('*').eq('user_id', userId).order(key).range(offset, offset + 499);
+        if (error) throw error;
+        rows.push(...data); if (data.length < 500) return rows;
+      }
+    };
+    try {
+      const [w,c,t,b,l,g,u] = await Promise.all([read('wallets','wallet_id'),read('budget_categories','category_id'),read('transactions','transaction_id'),read('bills','bill_id'),read('liabilities','liabilities_id'),read('savings_goals','goal_id'),read('users','user_id')]);
+      if (!u.length) throw new Error('Profile not found.');
+      const extras = await supabase.from('transactions').select('splits,transfer_fee').eq('user_id',userId).limit(1);
+      const id = x => x == null ? null : String(x);
+      const cats = c.map(x=>({id:id(x.category_id),name:x.name,limit:Number(x.budget_limit||0)}));
+      const txs = t.map(x=>({id:id(x.transaction_id),type:({'Income':'income','Expense':'expense','Split expense':'expense','Transfer':'transfer'})[x.transaction_type],wallet:id(x.wallet_id),to:id(x.destination_wallet_id),cat:id(x.category_id),amount:Number(x.amount),fee:Number(x.transfer_fee||0),note:x.note||'',date:x.transaction_date,splits:Object.keys(x.splits||{}).length ? Object.entries(x.splits).map(([name,amount])=>({cat:cats.find(c=>c.name===name)?.id,amount:Number(amount)})) : null}));
+      const wallets=w.map(x=>({id:id(x.wallet_id),name:x.name,start:Number(x.balance||0)-txs.reduce((sum,t)=>sum+effect(t,id(x.wallet_id)),0)}));
+      const now=new Date();
+      const cycle={start:u[0].cycle_start||fmtDate(new Date(now.getFullYear(),now.getMonth(),1)),end:u[0].cycle_end||fmtDate(new Date(now.getFullYear(),now.getMonth()+1,0))};
+      if(seq===generation.current){setData({wallets,cats,txs,cycle,profile:u[0],supportsExtras:!extras.error,bills:b.map(x=>({id:id(x.bill_id),name:x.name,amount:Number(x.amount),wallet:id(x.wallet_id),cat:id(x.category_id),every:x.repeats.toLowerCase(),next:x.due_date})),debts:l.map(x=>({id:id(x.liabilities_id),person:x.person,kind:x.type==='I lent'?'lent':'borrowed',wallet:id(x.wallet_id),amount:Number(x.amount),due:x.due_date||'',plan:(x.payment_plan||'Flexible').toLowerCase(),paidAmount:Number(x.paid_amount||0),payments:[]})),goals:g.map(x=>({id:id(x.goal_id),name:x.name,target:Number(x.target_amount),saved:Number(x.saved_amount||0),date:x.target_date}))});setError('');}
+      return true;
+    } catch(e){if(seq===generation.current)setError('Unable to refresh shared data. Retry before making another change.');return false;}
+  },[userId]);
+  useEffect(()=>{refresh();const timer=setInterval(()=>{if(!busy.current)refresh();},15000);const sub=AppState.addEventListener('change',s=>{if(s==='active'&&!busy.current)refresh();});return()=>{generation.current++;clearInterval(timer);sub.remove();};},[refresh]);
+  const save=async(action,fields, rpc='piggypal_save')=>{
+    if(busy.current)return 'Please wait for the current save.';
+    if(error)return 'Refresh shared data before saving.';
+    busy.current=true;
+    try {const {error:e}=await supabase.rpc(rpc,rpc==='piggypal_save'?{action,fields}:fields);if(e)throw e;await refresh();return null;}
+    catch(e){return e.message?.includes('PIGGY_INSUFFICIENT_BALANCE')?'Insufficient wallet balance.':e.message||'Unable to save.';}
+    finally{busy.current=false;}
   };
-  const removeTxsBy = (field, id) => setData((d) => ({ ...d, txs: d.txs.filter((t) => t[field] !== id) }));
-  const patch = (key, id, fn) =>
-    setData((d) => ({ ...d, [key]: d[key].map((x) => (x.id === id ? fn(x) : x)) }));
-  const remove = (key, id) => setData((d) => ({ ...d, [key]: d[key].filter((x) => x.id !== id) }));
-  const setCycle = (cycle) => setData((d) => ({ ...d, cycle }));
-  const addCat = (name) => {
-    const n = name.trim();
-    const hit = data.cats.find((c) => c.name.toLowerCase() === n.toLowerCase());
-    return hit ? hit.id : add('cats', { name: n, limit: 0 });
+  if(!data)return <View style={{flex:1,justifyContent:'center'}}>{error?<><Text>{error}</Text><Button title="Retry" onPress={refresh}/></>:<ActivityIndicator/>}</View>;
+  const wallet=id=>data.wallets.find(w=>w.id===id)?.name;
+  const cat=id=>data.cats.find(c=>c.id===id)?.name||'Uncategorized';
+  const cap=s=>s? s[0].toUpperCase()+s.slice(1):'Flexible';
+  const write=(key,x,old)=>{
+    const id=old?.id||'';
+    switch(key){
+      case 'wallets':return save(old?'wallet_edit':'wallet_add',{id,name:x.name,balance:old?balance(data,x):x.start});
+      case 'cats':return save(old?'category_edit':'category_add',{old:old?.name,name:x.name,limit:x.limit});
+      case 'txs':if((x.splits||x.fee>0)&&data.supportsExtras!==true)return Promise.resolve('Split expenses and transfer fees require verification of the shared database migration.');return save(old?'transaction_edit':'transaction',{id,type:x.splits?'Split expense':({income:'Income',expense:'Expense',transfer:'Transfer'})[x.type],wallet:wallet(x.wallet),to_wallet:wallet(x.to),category:cat(x.cat),amount:x.amount,fee:x.fee||0,note:x.note||'',date:x.date,splits:Object.fromEntries((x.splits||[]).map(s=>[cat(s.cat),s.amount]))});
+      case 'bills':return save(old?'bill_edit':'bill_add',{id,name:x.name,amount:x.amount,wallet:wallet(x.wallet||old?.wallet||data.wallets[0]?.id),category:cat(x.cat),repeats:cap(x.every),date:x.next});
+      case 'debts':return save(old?'liabilities_edit':'liabilities_add',{id,type:x.kind==='lent'?'I lent':'I borrowed',person:x.person,amount:x.amount,wallet:wallet(x.wallet),date:x.due||'',payment_plan:cap(x.plan)});
+      case 'goals':return save(old?'goal_edit':'goal_add',{id,name:x.name,target:x.target,date:x.date});
+      default:return Promise.resolve('Unsupported operation.');
+    }
   };
-  const resetData = () => {
-    const fresh = initial();
-    setData(fresh);
-    AsyncStorage.setItem(KEY, JSON.stringify(fresh)).catch(() => {});
-  };
-
-  return <Ctx.Provider value={{ data, add, patch, remove, setCycle, removeTxsBy, addCat, resetData }}>{children}</Ctx.Provider>;
+  const add=(key,x)=>write(key,x);
+  const patch=(key,id,fn)=>{const old=data[key].find(x=>x.id===id);return old?write(key,fn(old),old):Promise.resolve('Record no longer exists.');};
+  const remove=(key,id)=>{const old=data[key].find(x=>x.id===id);if(!old)return Promise.resolve('Record no longer exists.');if(key==='wallets'&&old.name.toLowerCase()==='cash')return Promise.resolve('Cash cannot be deleted.');return save(({wallets:'delete_wallet',cats:'category_delete',txs:'transaction_delete',bills:'bill_delete',debts:'liabilities_delete',goals:'goal_delete'})[key],{id,name:old.name});};
+  return <Ctx.Provider value={{data,add,patch,remove,setCycle:cycle=>save('cycle',cycle),resetData:password=>save('',{password},'piggypal_clear_verified'),payBill:(id,w)=>save('bill_pay',{id,wallet:wallet(w)}),payDebt:(id,amount,w)=>save('liabilities_payment',{id,amount,wallet:wallet(w)}),fundGoal:(id,amount,w)=>save('goal_funds',{id,amount,wallet:wallet(w)})}}>{error?<View><Text>{error}</Text><Button title="Retry refresh" onPress={refresh}/></View>:null}{children}</Ctx.Provider>;
 }

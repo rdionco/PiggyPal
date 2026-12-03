@@ -76,21 +76,21 @@ function CategoryManager({ onBack }) {
 
   const dupe = (n, id) => data.cats.some((c) => c.id !== id && c.name.toLowerCase() === n.toLowerCase());
 
-  const addCat = () => {
+  const addCat = async () => {
     const n = name.trim();
     if (!n) return setErr('Enter a category name.');
     if (dupe(n)) return setErr('That category already exists.');
-    add('cats', { name: n, limit: 0 });
+    const bad=await add('cats', { name: n, limit: 0 }); if(bad)return setErr(bad);
     setName('');
     setAdding(false);
     setErr('');
   };
 
-  const saveEdit = () => {
+  const saveEdit = async () => {
     const n = edit.text.trim();
     if (!n) return setErr('Enter a category name.');
     if (dupe(n, edit.id)) return setErr('That category already exists.');
-    patch('cats', edit.id, (c) => ({ ...c, name: n }));
+    const bad=await patch('cats', edit.id, (c) => ({ ...c, name: n })); if(bad)return setErr(bad);
     setEdit(null);
     setErr('');
   };
@@ -117,7 +117,7 @@ function CategoryManager({ onBack }) {
               <View>
                 <Text style={{ color: C.text }}>Delete {c.name}? Its transactions will show as Uncategorized.</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                  <Btn small danger label="Delete" onPress={() => { remove('cats', c.id); setDel(null); }} />
+                  <Btn small danger label="Delete" onPress={async () => { const bad=await remove('cats', c.id); if(bad)return setErr(bad); setDel(null); }} />
                   <Btn small light label="Cancel" onPress={() => setDel(null)} />
                 </View>
               </View>

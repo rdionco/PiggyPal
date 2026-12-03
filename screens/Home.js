@@ -33,7 +33,7 @@ export default function Home() {
     if (Number(v.start || 0) < 0) return "Starting balance can't be negative.";
     if (data.wallets.some((w) => w.name.toLowerCase() === v.name.trim().toLowerCase()))
       return 'You already have a wallet with that name.';
-    add('wallets', { name: v.name.trim(), start: Number(v.start || 0) });
+    return add('wallets', { name: v.name.trim(), start: Number(v.start || 0) });
   };
 
   return (
@@ -109,11 +109,7 @@ export default function Home() {
             return 'You already have a wallet with that name.';
           const fromTxs = balance(data, editing) - Number(editing.start || 0);
           const newStart = Number(v.balance) - fromTxs;
-          const before = minBalance(data, editing);
-          const after = minBalance(data, editing, data.txs, newStart);
-          if (after.min < -0.005 && after.min < before.min - 0.005)
-            return `That balance doesn't fit this wallet's history: it would drop below ${peso(0)}${after.date ? ` on ${after.date}` : ''}.`;
-          patch('wallets', editing.id, (w) => ({ ...w, name: v.name.trim(), start: newStart }));
+          return patch('wallets', editing.id, (w) => ({ ...w, name: v.name.trim(), start: newStart }));
         }}
         fields={[
           { key: 'name', label: 'Name', required: true, initial: editing ? editing.name : '' },
