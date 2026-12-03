@@ -30,7 +30,7 @@ export default function Budgets() {
       </Card>
 
       <Card style={card}>
-        <Text style={{ fontWeight: '500', color: C.text, marginBottom: 16 }}>Spending this cycle</Text>
+        <Text style={{ fontWeight: '500', color: C.text, marginBottom: 16 }}>Spending cycle</Text>
         <Donut slices={slices} />
       </Card>
 
