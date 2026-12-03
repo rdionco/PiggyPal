@@ -167,7 +167,11 @@ export function CategoryModal({ visible, onClose }) {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const prettyDate = (iso) => iso;
+export const prettyDate = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return iso || '';
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+};
 
 function CalendarPicker({ value, required, onPick, onClear, onCancel }) {
   const start = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : today();

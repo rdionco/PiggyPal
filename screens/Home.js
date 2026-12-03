@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
-import { Screen, Card, Btn, Bar, Empty, FormModal, ConfirmModal, C } from '../ui';
+import { Screen, Card, Btn, Bar, Empty, FormModal, ConfirmModal, C, prettyDate } from '../ui';
 import { useStore, balance, minBalance, cycleInfo, spentInCycle, paid, daysUntil, peso } from '../store';
 
 const when = (n) =>
@@ -58,7 +58,7 @@ export default function Home() {
           <>
             <Text style={{ fontSize: 26, fontWeight: '800', color: C.pink, marginTop: 4 }}>{peso(ci.perDay)}</Text>
             <Text style={{ color: C.muted, marginTop: 2 }}>
-              {peso(Math.max(0, ci.remaining))} left for {ci.days} day{ci.days > 1 ? 's' : ''} ({data.cycle.start} to {data.cycle.end})
+              {peso(Math.max(0, ci.remaining))} left for {ci.days} day{ci.days > 1 ? 's' : ''} ({prettyDate(data.cycle.start)} to {prettyDate(data.cycle.end)})
             </Text>
             <Bar warn pct={(ci.spent / ci.limit) * 100} over={ci.spent > ci.limit} />
           </>

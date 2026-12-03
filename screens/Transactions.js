@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text, TextInput } from '../Typography';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, CategoryModal, Chip, ChipRow, C } from '../ui';
+import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, CategoryModal, Chip, ChipRow, C, prettyDate } from '../ui';
 import { useStore, peso, today, badDate, overdraftError, budgetError, balance } from '../store';
 
 const TYPES = [['all', 'All'], ['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer'], ['other', 'Other']];
@@ -122,7 +122,7 @@ export default function Transactions() {
           <View style={{ flex: 1 }}>
             <Text style={{ fontWeight: '600', color: C.text }}>{title(t)}</Text>
             <Text style={{ color: C.muted, fontSize: 13, marginTop: 2 }}>
-              {t.date} · {t.type === 'transfer' ? `fee ${peso(t.fee)}` : wName(t.wallet)}
+              {prettyDate(t.date)} · {t.type === 'transfer' ? `fee ${peso(t.fee)}` : wName(t.wallet)}
               {t.cat ? ` · ${cName(t.cat)}` : ''}
             </Text>
             {t.splits ? (
@@ -186,7 +186,7 @@ export default function Transactions() {
       <ConfirmModal
         visible={!!deleting}
         title="Delete this transaction?"
-        message={deleting ? `${title(deleting)} · ${peso(deleting.amount)} on ${deleting.date}. This can't be undone.` : ''}
+        message={deleting ? `${title(deleting)} · ${peso(deleting.amount)} on ${prettyDate(deleting.date)}. This can't be undone.` : ''}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
           const over = overdraftError(data, data.txs.filter((t) => t.id !== deleting.id), 'remove');

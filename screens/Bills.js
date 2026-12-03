@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, NoticeModal, CategoryModal, PickModal, C } from '../ui';
+import { Screen, Card, Btn, Empty, FormModal, ConfirmModal, NoticeModal, CategoryModal, PickModal, C, prettyDate } from '../ui';
 import { useStore, balance, peso, today, badDate, addDays, nextDue, everyLabel, occurrences, overdraftError, budgetError } from '../store';
 
 export default function Bills() {
@@ -99,7 +99,7 @@ export default function Bills() {
             <Text style={{ fontWeight: '700', color: C.red }}>{peso(b.amount)}</Text>
           </View>
           <Text style={{ color: C.muted, marginTop: 4 }}>
-            {everyLabel(b.every)} · next due {b.next}
+            {everyLabel(b.every)} · next due {prettyDate(b.next)}
           </Text>
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, alignItems: 'center' }}>
             <Btn small light label="Pay now" onPress={() => startPay(b)} />

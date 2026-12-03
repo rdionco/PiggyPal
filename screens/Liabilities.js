@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
-import { Screen, Card, Btn, Bar, Empty, FormModal, C } from '../ui';
+import { Screen, Card, Btn, Bar, Empty, FormModal, C, prettyDate } from '../ui';
 import { useStore, paid, peso, today, badDate, daysUntil, overdraftError, balance, PLANS, suggestedInstallment } from '../store';
 
 const status = (d) => (paid(d) >= d.amount ? 'Settled' : paid(d) > 0 ? 'Partial' : 'Open');
@@ -27,7 +27,7 @@ export default function Liabilities() {
   const dueText = (d) => {
     if (!d.due || status(d) === 'Settled') return null;
     const n = daysUntil(d.due);
-    return n < 0 ? `Overdue by ${-n} day${n < -1 ? 's' : ''}` : n === 0 ? 'Due today' : n <= 7 ? `Due in ${n} day${n > 1 ? 's' : ''}` : `Due ${d.due}`;
+    return n < 0 ? `Overdue by ${-n} day${n < -1 ? 's' : ''}` : n === 0 ? 'Due today' : n <= 7 ? `Due in ${n} day${n > 1 ? 's' : ''}` : `Due ${prettyDate(d.due)}`;
   };
 
   const create = (v) => {
@@ -92,7 +92,7 @@ export default function Liabilities() {
                   <Text style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>{peso(paid(d))} {lent ? 'received' : 'paid'} of {peso(d.amount)}</Text>
                   <Bar pct={pct} />
                   <Text style={{ color: C.pink, fontSize: 13, marginTop: 10 }}>{pct}% repaid · {peso(left(d))} left</Text>
-                  {d.due ? <Text style={{ color: C.muted, fontSize: 13, marginTop: 8 }}>Due: {d.due}</Text> : null}
+                  {d.due ? <Text style={{ color: C.muted, fontSize: 13, marginTop: 8 }}>Due: {prettyDate(d.due)}</Text> : null}
                   {sg ? (
                     <Text style={{ color: C.pink, fontWeight: '600', fontSize: 16, marginTop: 4 }}>
                       {lent ? 'Receive' : 'Pay'} {peso(sg.amount)} per {sg.word}

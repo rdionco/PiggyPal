@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Btn, Bar, FormModal, CategoryModal, C } from '../ui';
+import { Screen, Card, Btn, Bar, FormModal, CategoryModal, C, prettyDate } from '../ui';
 import Donut, { PALETTE } from '../Donut';
 import { useStore, spentInCycle, peso, badDate } from '../store';
 
@@ -25,7 +25,7 @@ export default function Budgets() {
     <Screen title="Budget">
       <Card style={card}>
         <Text style={{ fontWeight: '500', color: C.text }}>Pay cycle</Text>
-        <Text style={{ color: C.muted, marginTop: 10, marginBottom: 14 }}>{data.cycle.start} to {data.cycle.end}</Text>
+        <Text style={{ color: C.muted, marginTop: 10, marginBottom: 14 }}>{prettyDate(data.cycle.start)} to {prettyDate(data.cycle.end)}</Text>
         <Btn light label="Change cycle" onPress={() => setCycleOpen(true)} />
       </Card>
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../Typography';
-import { Screen, Card, Btn, Bar, Empty, FormModal, C } from '../ui';
+import { Screen, Card, Btn, Bar, Empty, FormModal, C, prettyDate } from '../ui';
 import { useStore, peso, today, badDate, overdraftError, balance } from '../store';
 
 export default function Goals() {
@@ -39,7 +39,7 @@ export default function Goals() {
       {data.goals.map((g) => (
         <Card key={g.id} style={{ marginTop: 12 }}>
           <Text style={{ fontWeight: '700', color: C.text, fontSize: 16 }}>{g.name}</Text>
-          <Text style={{ color: C.muted, marginTop: 4 }}>{peso(g.saved)} of {peso(g.target)} by {g.date}</Text>
+          <Text style={{ color: C.muted, marginTop: 4 }}>{peso(g.saved)} of {peso(g.target)} by {prettyDate(g.date)}</Text>
           <Bar pct={(g.saved / g.target) * 100} />
           <Text style={{ color: C.pink, fontWeight: '600', marginTop: 8 }}>
             {g.saved >= g.target ? 'Goal reached' : `Save ${peso(perWeek(g))} per week`}
