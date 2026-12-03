@@ -33,8 +33,6 @@ export default function Settings({ onLogout, onVerifyPassword, onDeleteAccount, 
         </Text>
         <Btn light label="Delete account" onPress={() => setDel(true)} />
       </Card>
-      <Btn light label="Set or change recovery answer" onPress={()=>setRecovery(true)} />
-      <FormModal visible={recovery} title="Recovery answer" onClose={()=>setRecovery(false)} onSubmit={v=>onEnroll(v.pw,v.answer)} fields={[{key:"pw",label:"Current password",secure:true,required:true},{key:"answer",label:"Name of your first pet",secure:true,required:true}]} requireFilled />
       <Btn label="Log out" onPress={() => setOut(true)} />
 
       <ConfirmModal
